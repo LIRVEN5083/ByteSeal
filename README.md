@@ -1,6 +1,6 @@
 # ByteSeal
 
-**ByteSeal** is a custom real-time rendering engine built from scratch in C++ using the **Vulkan API**. It features a modern physically based rendering pipeline, strict GPU memory management, runtime shader recompilation, and an integrated editor UI.
+**ByteSeal** is a custom real-time rendering engine built from scratch in C++ using the **Vulkan API**. It features a modern physically based rendering pipeline, bindless resource management, Buffer Device Address (BDA) geometry/transform access, runtime shader recompilation, and an integrated editor UI.
 
 <p align="center">
   <strong>Graphics & Lighting</strong><br>
@@ -26,7 +26,7 @@
 ## Graphics & Shader Stack
 
 * **Lighting & Shading:** Physically Based Rendering (**PBR**), Image-Based Lighting (**IBL**), **BRDF LUT**, Cascaded Shadow Maps (**CSM**).
-* **Geometry & Transparency:** Opaque meshes, Alpha-tested meshes, Transparent meshes, Infinite procedural grid.
+* **Geometry & Visibility:** Bindless rendering, **Buffer Device Address (BDA)** for mesh buffers and transformation matrices, **CPU Frustum Culling**, Opaque meshes, Alpha-tested meshes, Transparent meshes, Infinite procedural grid.
 * **Environment:** Procedural Skybox & HDR Panoramic Skybox loading.
 * **Post-Processing:** Temporal Anti-Aliasing (**TAA**), Fast Approximate Anti-Aliasing (**FXAA**), Contrast Adaptive Sharpening (**CAS**), Tone Mapping, and Color Correction.
 
@@ -34,6 +34,8 @@
 
 ## Engine Architecture & Core Features
 
+* **Bindless & Buffer Device Address (BDA):** Modern descriptor indexing paired with direct GPU pointer access (`VK_KHR_buffer_device_address`) for both mesh vertex/index buffers and per-instance transformation matrices, minimizing descriptor binding overhead.
+* **CPU Culling Pipeline:** Host-side visibility culling before command recording to skip off-screen geometry early.
 * **Strict Dual-Tier GPU Memory Architecture:** All video memory allocations across the engine are strictly divided into two strategies managed via **VMA**:
   * **Dynamic Allocation:** Exact-size allocations tailored per individual resource.
   * **Static Allocation:** Arena-based allocator for persistent engine resources.
@@ -74,7 +76,7 @@
 | `Q` *(Hold)* | Decrease camera flight speed |
 | `F` | Cycle Gizmo manipulation modes (Translate / Rotate / Scale) |
 | `G` | Toggle Editor UI visibility |
-| `ESC` | Toggle cursor capture
+| `ESC` | Toggle cursor capture |
 
 ---
 
