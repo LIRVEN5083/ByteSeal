@@ -1,0 +1,15 @@
+
+FROM byteseal-base:latest
+
+# Install LunarG signing key
+RUN wget -qO- https://packages.lunarg.com/lunarg-signing-key-pub.asc \
+    | gpg --dearmor -o /usr/share/keyrings/lunarg-archive-keyring.gpg
+
+# Configure Vulkan SDK repository
+RUN echo "deb [signed-by=/usr/share/keyrings/lunarg-archive-keyring.gpg] https://packages.lunarg.com/vulkan/1.4.313 jammy main" \
+    > /etc/apt/sources.list.d/lunarg-vulkan.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends vulkan-sdk \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /project

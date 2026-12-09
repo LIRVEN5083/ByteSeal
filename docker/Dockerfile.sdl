@@ -1,0 +1,13 @@
+FROM byteseal-vulkan:latest
+
+RUN git clone --depth 1 --branch release-3.2.8 \
+    https://github.com/libsdl-org/SDL.git /tmp/SDL \
+    && cmake -S /tmp/SDL -B /tmp/SDL/build \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local \
+    && cmake --build /tmp/SDL/build --parallel \
+    && cmake --install /tmp/SDL/build \
+    && rm -rf /tmp/SDL
+
+WORKDIR /project

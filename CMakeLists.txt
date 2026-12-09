@@ -73,6 +73,12 @@ add_executable(${PROJECT_NAME}
     src/external/tiny_obj_loader.h
 )
 
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}"
+)
+
+
 if(MINGW)
     target_link_options(ByteSeal PRIVATE
             "-static-libgcc"
@@ -142,14 +148,15 @@ elseif(UNIX AND NOT APPLE)
 endif()
 
 if(WIN32)
-    set(SHADERC_LIB "C:/VulkanSDK/1.4.357.0/Bin/shaderc_shared.dll")
+    set(SHADERC_LIB "C:/VulkanSDK/1.4.357.0/Lib/shaderc_shared.lib")
+    set(SHADERC_DLL "C:/VulkanSDK/1.4.357.0/Bin/shaderc_shared.dll")
     set(SHADERC_DEPS "")
 
     target_include_directories(${PROJECT_NAME} PUBLIC "C:/VulkanSDK/1.4.357.0/Include")
 
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${SHADERC_LIB}"
+            "${SHADERC_DLL}"
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
     )
 else()
@@ -170,19 +177,27 @@ target_link_libraries(${PROJECT_NAME}
     Vulkan::Vulkan
     Vulkan::Headers
     ${SDL3_LINK_TARGET}
-    draco_static
+    draco
     fastgltf::fastgltf
     nfd
     ${SHADERC_LIB}
     ${SHADERC_DEPS}
 )
 
+
 if(WIN32)
+    set(SHADERC_LIB "C:/VulkanSDK/1.4.357.0/Lib/shaderc_shared.lib")
+    set(SHADERC_DLL "C:/VulkanSDK/1.4.357.0/Bin/shaderc_shared.dll")
+    set(SHADERC_DEPS "")
+
+    target_include_directories(${PROJECT_NAME} PUBLIC "C:/VulkanSDK/1.4.357.0/Include")
+
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/external/SDL3/lib/x64/SDL3.dll"
-        $<TARGET_FILE_DIR:${PROJECT_NAME}>
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${SHADERC_DLL}"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>
     )
+
 endif()
 
 # Отключаем предупреждение о nullability-типах для компилятора Clang
